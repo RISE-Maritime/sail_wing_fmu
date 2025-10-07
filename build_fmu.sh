@@ -22,8 +22,18 @@ cargo build --release
 
 # Step 2: Cross-compiling for linux and windows
 echo "Building shared libraries..."
-cross build --release --target x86_64-unknown-linux-gnu
-cross build --release --target x86_64-pc-windows-gnu
+
+# Check if binaries already exist (e.g., pre-built in CI)
+LINUX_LIB_CHECK="$BUILD_DIR/x86_64-unknown-linux-gnu/$BUILD_MODE/lib${MODEL_NAME}.so"
+WIN_LIB_CHECK="$BUILD_DIR/x86_64-pc-windows-gnu/$BUILD_MODE/${MODEL_NAME}.dll"
+
+if [[ -f "$LINUX_LIB_CHECK" ]] && [[ -f "$WIN_LIB_CHECK" ]]; then
+    echo "Binaries already built, skipping cross compilation..."
+else
+    echo "Building with cross..."
+    cross build --release --target x86_64-unknown-linux-gnu
+    cross build --release --target x86_64-pc-windows-gnu
+fi
 
 # Step 3: Locate binaries and modelDescription.xml
 LINUX_LIB_SRC="$BUILD_DIR/x86_64-unknown-linux-gnu/$BUILD_MODE/lib${MODEL_NAME}.so"
