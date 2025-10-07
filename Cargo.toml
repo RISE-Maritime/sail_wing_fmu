@@ -1,0 +1,16 @@
+[package]
+name = "SailWing"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fmu_from_struct = { git = "https://github.com/jarlekramer/fmu_from_struct.git" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[dev-dependencies]
+more-asserts = "0.3.1"
+plotters = "0.3"

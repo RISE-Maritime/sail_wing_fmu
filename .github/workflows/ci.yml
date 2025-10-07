@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Rust
+      uses: actions-rust-lang/setup-rust-toolchain@v1
+    - name: Build
+      run: cargo build --verbose
+    - name: Run tests
+      run: cargo test --verbose
+    - name: Build FMU
+      run: ./build_fmu.sh
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.9'
+    - name: Install FMPy
+      run: pip install fmpy
+    - name: Test FMU with FMPy
+      run: |
+        python -c "
+        from fmpy import simulate_fmu
+        import numpy as np
+
+        print('=== Testing FMU with FMPy ===')
+        result = simulate_fmu('dist/SailWing.fmu',
+                              stop_time=10.0,
+                              output_interval=0.1,
+                              validate=False)
+
+        print(f'Simulation completed successfully!')
+        print(f'Time steps: {len(result)}')
+        print(f'Time range: {result[\"time\"][0]:.2f} to {result[\"time\"][-1]:.2f}')
+        print(f'Available outputs: {[n for n in result.dtype.names if n != \"time\"]}')
+        "
