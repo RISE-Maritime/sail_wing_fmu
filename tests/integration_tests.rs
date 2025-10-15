@@ -47,7 +47,7 @@ fn test_sail_wing_do_step() {
     // Test with crosswind (90 degrees apparent wind angle)
     wing.apparent_wind_angle_rad = 90.0_f64.to_radians();
     wing.do_step(0.0, 0.1);
-    assert_ne!(wing.force_x_kN.abs(), 0.0);
+    assert_ne!(wing.force_x_N.abs(), 0.0);
     assert_gt!(wing.drag_coefficient, 0.0);
     // For 90 degree wind angle and 0 boom angle, we should have 90 degree AoA
     assert_eq!(wing.angle_of_attack_rad.to_degrees().abs(), 90.0);
@@ -55,7 +55,7 @@ fn test_sail_wing_do_step() {
     // Test with different wind angle
     wing.apparent_wind_angle_rad = -90.0_f64.to_radians();
     wing.do_step(0.0, 0.1);
-    assert_ne!(wing.force_y_kN, 0.0);
+    assert_ne!(wing.force_y_N, 0.0);
 
     // Test with flap deflection and moderate angle of attack
     wing.apparent_wind_angle_rad = 45.0_f64.to_radians();
@@ -437,7 +437,7 @@ fn test_force_analysis_plots() {
             // Run simulation step
             wing.do_step(0.0, 0.1);
 
-            force_data.push((boom_deg, flap_deg, wing.force_x_kN, wing.force_y_kN));
+            force_data.push((boom_deg, flap_deg, wing.force_x_N, wing.force_y_N));
         }
     }
 

@@ -180,9 +180,9 @@ pub struct SailWing {
     #[output]
     pub boom_angle_rad: f64,
     pub flap_angle_rad: f64,
-    pub force_x_kN: f64,
-    pub force_y_kN: f64,
-    pub force_z_kN: f64,
+    pub force_x_N: f64,
+    pub force_y_N: f64,
+    pub force_z_N: f64,
     pub moment_x_Nm: f64,
     pub moment_y_Nm: f64,
     pub moment_z_Nm: f64,
@@ -205,9 +205,9 @@ impl Default for SailWing {
             flap_angle_order_rad: 0.0,
             boom_angle_rad: 0.0,
             flap_angle_rad: 0.0,
-            force_x_kN: 0.0,
-            force_y_kN: 0.0,
-            force_z_kN: 0.0,
+            force_x_N: 0.0,
+            force_y_N: 0.0,
+            force_z_N: 0.0,
             moment_x_Nm: 0.0,
             moment_y_Nm: 0.0,
             moment_z_Nm: 0.0,
@@ -312,10 +312,10 @@ impl FmuFunctions for SailWing {
         // Lift force is perpendicular to wind direction (90 degrees CW)
         let lift_direction = wind_direction - PI / 2.0;
 
-        // Force components in global coordinate system (convert to kN)
-        self.force_x_kN = (drag * wind_direction.cos() + lift * lift_direction.cos()) / 1000.0;
-        self.force_y_kN = (drag * wind_direction.sin() + lift * lift_direction.sin()) / 1000.0;
-        self.force_z_kN = 0.0; // 2D model
+        // Force components in global coordinate system
+        self.force_x_N = (drag * wind_direction.cos() + lift * lift_direction.cos());
+        self.force_y_N = (drag * wind_direction.sin() + lift * lift_direction.sin());
+        self.force_z_N = 0.0; // 2D model
 
         // Calculate moments about aerodynamic center
         let _moment_arm = wing_chord * (0.25 - aerodynamic_center);
