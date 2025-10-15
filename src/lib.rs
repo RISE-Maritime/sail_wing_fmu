@@ -313,8 +313,8 @@ impl FmuFunctions for SailWing {
         let lift_direction = wind_direction - PI / 2.0;
 
         // Force components in global coordinate system
-        self.force_x_N = (drag * wind_direction.cos() + lift * lift_direction.cos());
-        self.force_y_N = (drag * wind_direction.sin() + lift * lift_direction.sin());
+        self.force_x_N = drag * wind_direction.cos() + lift * lift_direction.cos();
+        self.force_y_N = drag * wind_direction.sin() + lift * lift_direction.sin();
         self.force_z_N = 0.0; // 2D model
 
         // Calculate moments about aerodynamic center
