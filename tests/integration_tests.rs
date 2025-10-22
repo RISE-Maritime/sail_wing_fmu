@@ -35,7 +35,7 @@ fn test_sail_wing_do_step() {
     wing.apparent_wind_angle_rad = 90.0_f64.to_radians();
     wing.do_step(0.0, 0.1);
     assert_ne!(wing.force_x_N.abs(), 0.0);
-    assert_gt!(wing.drag_coefficient, 0.0);
+    assert_lt!(wing.force_y_N, 0.0);
     // For 90 degree wind angle and 0 boom angle, we should have 90 degree AoA
     assert_eq!(wing.angle_of_attack_rad.to_degrees().abs(), 90.0);
 
@@ -255,7 +255,7 @@ fn test_force_analysis_plots() {
 
     // Test conditions
     let apparent_wind_speed = 10.0; // m/s
-    let apparent_wind_angle = 0.0_f64.to_radians(); // 0 degree wind angle
+    let apparent_wind_angle = 90.0_f64.to_radians(); // 0 degree wind angle
 
     // Angle ranges to test
     let boom_angles: Vec<f64> = (-180..=180).step_by(1).map(|a| a as f64).collect();
