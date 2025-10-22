@@ -40,20 +40,5 @@ jobs:
         python-version: '3.9'
     - name: Install FMPy
       run: pip install fmpy
-    - name: Test FMU with FMPy
-      run: |
-        python -c "
-        from fmpy import simulate_fmu
-        import numpy as np
-
-        print('=== Testing FMU with FMPy ===')
-        result = simulate_fmu('dist/SailWing.fmu',
-                              stop_time=10.0,
-                              output_interval=0.1,
-                              validate=False)
-
-        print(f'Simulation completed successfully!')
-        print(f'Time steps: {len(result)}')
-        print(f'Time range: {result[\"time\"][0]:.2f} to {result[\"time\"][-1]:.2f}')
-        print(f'Available outputs: {[n for n in result.dtype.names if n != \"time\"]}')
-        "
+    - name: Run simple simulation test
+      run: python tests/simple_simulation.py
