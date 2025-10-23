@@ -42,9 +42,6 @@ pub struct SailWing {
     pub force_x_N: f64,
     pub force_y_N: f64,
     pub force_z_N: f64,
-    pub lift_coefficient: f64,
-    pub drag_coefficient: f64,
-    pub angle_of_attack_rad: f64,
 }
 
 
@@ -75,9 +72,7 @@ impl FmuFunctions for SailWing {
 
         // Calculate angle of attack relative to apparent wind
         let aoa_rad = (self.apparent_wind_angle_rad - self.boom_angle_rad) % (2.0 * PI);
-        self.angle_of_attack_rad = aoa_rad;
         
-
         // Get aerodynamic coefficients from database
         let lookup_aoa_angle = if self.flap_angle_rad < 0.0 {
             360.0 - aoa_rad.to_degrees()
@@ -88,8 +83,6 @@ impl FmuFunctions for SailWing {
         let (cx, cy_) = self.aero_db.interpolate(lookup_aoa_angle, lookup_flap_angle);
         let sign_y = if self.flap_angle_rad < 0.0 { -1.0 } else { 1.0 };
         let cy = cy_ * sign_y;
-        self.lift_coefficient = cy;
-        self.drag_coefficient = cx;
 
         // Calculate dynamic pressure
         let air_density_kg_per_m3 = 1.225; // Standard sea level

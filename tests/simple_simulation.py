@@ -25,16 +25,10 @@ def test_simple_simulation():
 
     # Define start values for inputs (constant throughout simulation)
     start_values = {
-        'air_density_kg_per_m3': 1.225,
         'wing_length_m': 10.0,
         'wing_chord_m': 3.0,
-        'aerodynamic_center': 0.25,
         'boom_speed_deg_per_s': 1,
         'flap_speed_deg_per_s': 1,
-        'boom_min_angle_deg': -90,
-        'boom_max_angle_deg': 90,
-        'flap_min_angle_deg': -30,
-        'flap_max_angle_deg': 30,
         'apparent_wind_speed_ms': apparent_wind_speed,
         'apparent_wind_angle_rad': apparent_wind_angle,
         'boom_angle_order_rad': boom_angle_order,
@@ -67,9 +61,6 @@ def test_simple_simulation():
     print(f'  Force X: {result["force_x_N"][-1]:.2f} N')
     print(f'  Force Y: {result["force_y_N"][-1]:.2f} N')
     print(f'  Force Z: {result["force_z_N"][-1]:.2f} N')
-    print(f'  Moment Z: {result["moment_z_Nm"][-1]:.2f} Nm')
-    print(f'  Lift coefficient: {result["lift_coefficient"][-1]:.4f}')
-    print(f'  Drag coefficient: {result["drag_coefficient"][-1]:.4f}')
 
     # Print time evolution of key variables
     print(f'\nTime evolution:')
