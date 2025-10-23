@@ -12,6 +12,7 @@ pub struct AeroDatabase {
     pub data: Vec<AeroCoefficient>,
     pub flap_angles: Vec<f64>,
     pub aoa_values: Vec<f64>,
+    pub flap_max_angle_deg: f64,
     coeff_map: std::collections::HashMap<(i64, i64), usize>, // (flap_millideg, aoa_millideg) -> index in data
 }
 
@@ -165,10 +166,13 @@ impl AeroDatabase {
         flap_angles.sort_by(|a, b| a.partial_cmp(b).unwrap());
         aoa_values.sort_by(|a, b| a.partial_cmp(b).unwrap());
 
+        let flap_max_angle_deg = *flap_angles.last().unwrap_or(&0.0);
+
         AeroDatabase {
             data: coefficients,
             flap_angles,
             aoa_values,
+            flap_max_angle_deg,
             coeff_map,
         }
     }

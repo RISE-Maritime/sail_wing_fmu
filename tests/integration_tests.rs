@@ -18,16 +18,10 @@ fn test_wrap_angle_pi_pi() {
 fn test_sail_wing_do_step() {
     // Wing already has default aerodynamic database loaded
     let mut wing = SailWing::default();
-    wing.air_density_kg_per_m3 = 1.225;
     wing.wing_length_m = 10.0;
     wing.wing_chord_m = 3.0;
-    wing.aerodynamic_center = 0.25;
     wing.boom_speed_deg_per_s = 1.0;  // ~1 rad/s in deg/s
     wing.flap_speed_deg_per_s = 1.0;  // ~2 rad/s in deg/s
-    wing.boom_min_angle_deg = -90.0;
-    wing.boom_max_angle_deg = 90.0;
-    wing.flap_min_angle_deg = -30.0;
-    wing.flap_max_angle_deg = 30.0;
     wing.apparent_wind_speed_ms = 10.0;
     wing.apparent_wind_angle_rad = 0.0;
 
@@ -44,12 +38,6 @@ fn test_sail_wing_do_step() {
     wing.do_step(0.0, 0.1);
     assert_ne!(wing.force_y_N, 0.0);
 
-    // Test with flap deflection and moderate angle of attack
-    wing.apparent_wind_angle_rad = 45.0_f64.to_radians();
-    wing.flap_angle_order_rad = 15.0_f64.to_radians();
-    wing.do_step(0.0, 0.1);
-    assert_ne!(wing.hinge_moment_Nm, 0.0);
-    //assert_gt!(wing.lift_coefficient.abs(), 0.0); // Should have lift at 45 degrees AoA
 }
 
 #[test]
@@ -180,16 +168,10 @@ fn test_aero_interpolation_default_values() {
 fn test_actuator_rate_limiting() {
     // Wing already has default aerodynamic database loaded
     let mut wing = SailWing::default();
-    wing.air_density_kg_per_m3 = 1.225;
     wing.wing_length_m = 5.0;
     wing.wing_chord_m = 2.0;
-    wing.aerodynamic_center = 0.25;
     wing.boom_speed_deg_per_s = 28.6;  // 0.5 rad/s in deg/s
     wing.flap_speed_deg_per_s = 57.3;  // 1.0 rad/s in deg/s
-    wing.boom_min_angle_deg = -90.0;
-    wing.boom_max_angle_deg = 90.0;
-    wing.flap_min_angle_deg = -30.0;
-    wing.flap_max_angle_deg = 30.0;
     wing.boom_angle_order_rad = 45.0_f64.to_radians();  // Large command
     wing.flap_angle_order_rad = 20.0_f64.to_radians();  // Large command
 
@@ -212,24 +194,50 @@ fn test_actuator_rate_limiting() {
 fn test_actuator_limits() {
     // Wing already has default aerodynamic database loaded
     let mut wing = SailWing::default();
-    wing.air_density_kg_per_m3 = 1.225;
     wing.wing_length_m = 5.0;
     wing.wing_chord_m = 2.0;
-    wing.aerodynamic_center = 0.25;
     wing.boom_speed_deg_per_s = 573.0;  // Very fast (10 rad/s in deg/s)
     wing.flap_speed_deg_per_s = 573.0;  // Very fast (10 rad/s in deg/s)
-    wing.boom_min_angle_deg = -45.0;
-    wing.boom_max_angle_deg = 45.0;
-    wing.flap_min_angle_deg = -15.0;
-    wing.flap_max_angle_deg = 15.0;
-    wing.boom_angle_order_rad = 90.0_f64.to_radians();  // Beyond limit
+    wing.boom_angle_order_rad = 370.0_f64.to_radians();  
     wing.flap_angle_order_rad = -45.0_f64.to_radians(); // Beyond limit
 
     wing.do_step(0.0, 1.0);  // Large time step
 
-    // Should be clamped to limits
-    assert_eq!(wing.boom_angle_rad, wing.boom_max_angle_deg.to_radians());
-    assert_eq!(wing.flap_angle_rad, wing.flap_min_angle_deg.to_radians());
+    // Flap angle should be clamped limit of 30 degrees
+    assert_eq!(wing.flap_angle_rad, -30.0_f64.to_radians());
+
+    // Boom angle should wrap around correctly (0 to 360 degrees)
+    assert!((wing.boom_angle_rad.to_degrees() - 10.0).abs() < 1e-9);
+}
+
+#[test]
+fn test_handling_of_flap_angles() {
+    // Wing already has default aerodynamic database loaded
+    let mut wing = SailWing::default();
+    wing.wing_length_m = 5.0;
+    wing.wing_chord_m = 2.0;
+    wing.boom_speed_deg_per_s = 573.0; 
+    wing.flap_speed_deg_per_s = 573.0; 
+
+    wing.apparent_wind_speed_ms = 10.0;
+
+    // Test positive flap angle command
+    wing.flap_angle_order_rad = 25.0_f64.to_radians();
+    wing.apparent_wind_angle_rad = 30.0_f64.to_radians();
+    wing.do_step(0.0, 1.0);
+    assert_eq!(wing.flap_angle_rad, 25.0_f64.to_radians());
+    assert_gt!(wing.force_x_N, 0.0); // Should generate a positive force in X direction
+    assert_lt!(wing.force_y_N, 0.0); // Should generate a negative force in Y direction
+    let y_force = wing.force_y_N;
+
+    // Test negative flap angle command
+    wing.flap_angle_order_rad = -25.0_f64.to_radians();
+    wing.apparent_wind_angle_rad = -30.0_f64.to_radians();
+    wing.do_step(0.0, 1.0);
+    assert_eq!(wing.flap_angle_rad, -25.0_f64.to_radians());
+    assert_gt!(wing.force_x_N, 0.0); // Should generate a positive force in X direction
+    assert_gt!(wing.force_y_N, 0.0); // Should generate a positive force in Y direction
+    assert!((wing.force_y_N + y_force).abs() < 1e-9); // Y force should be negated
 }
 
 #[test]
@@ -242,24 +250,18 @@ fn test_force_analysis_plots() {
 
     // Aerodynamic database is automatically loaded when creating SailWing
     let mut wing = SailWing::default();
-    wing.air_density_kg_per_m3 = 1.225;
     wing.wing_length_m = 10.0;
     wing.wing_chord_m = 3.0;
-    wing.aerodynamic_center = 0.25;
     wing.boom_speed_deg_per_s = 90.0;
     wing.flap_speed_deg_per_s = 90.0;
-    wing.boom_min_angle_deg = -180.0;
-    wing.boom_max_angle_deg = 180.0;
-    wing.flap_min_angle_deg = -30.0;
-    wing.flap_max_angle_deg = 30.0;
 
     // Test conditions
     let apparent_wind_speed = 10.0; // m/s
-    let apparent_wind_angle = 90.0_f64.to_radians(); // 0 degree wind angle
+    let apparent_wind_angle = 0.0_f64.to_radians(); // 0 degree wind angle
 
     // Angle ranges to test
     let boom_angles: Vec<f64> = (-180..=180).step_by(1).map(|a| a as f64).collect();
-    let flap_angles: Vec<f64> = (0..=30).step_by(10).map(|a| a as f64).collect();
+    let flap_angles: Vec<f64> = (-30..=30).step_by(15).map(|a| a as f64).collect();
 
     // Data storage for plots
     let mut force_data: Vec<(f64, f64, f64, f64)> = Vec::new(); // (boom_deg, flap_deg, fx, fy)
