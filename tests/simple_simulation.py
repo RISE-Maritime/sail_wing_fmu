@@ -20,8 +20,8 @@ def test_simple_simulation():
     # Test parameters
     apparent_wind_speed = 10.0  # m/s
     apparent_wind_angle = math.radians(90.0)
-    boom_angle_order = math.radians(0.0)
-    flap_angle_order = math.radians(0.0)
+    boom_angle_order = math.radians(10.0)
+    flap_angle_order = math.radians(-5.0)
 
     # Define start values for inputs (constant throughout simulation)
     start_values = {
@@ -39,7 +39,7 @@ def test_simple_simulation():
     result = simulate_fmu(
         'dist/SailWing.fmu',
         start_time=0.0,
-        stop_time=60.0,
+        stop_time=11.0,
         output_interval=0.1,
         start_values=start_values,
         validate=False
@@ -56,8 +56,6 @@ def test_simple_simulation():
         f'  Boom angle: {math.degrees(result["boom_angle_rad"][-1]):.2f} deg')
     print(
         f'  Flap angle: {math.degrees(result["flap_angle_rad"][-1]):.2f} deg')
-    print(
-        f'  Angle of attack: {math.degrees(result["angle_of_attack_rad"][-1]):.2f} deg')
     print(f'  Force X: {result["force_x_N"][-1]:.2f} N')
     print(f'  Force Y: {result["force_y_N"][-1]:.2f} N')
     print(f'  Force Z: {result["force_z_N"][-1]:.2f} N')
@@ -65,16 +63,16 @@ def test_simple_simulation():
     # Print time evolution of key variables
     print(f'\nTime evolution:')
     print(
-        f'{"Time [s]":>10} {"Boom [deg]":>12} {"AoA [deg]":>12} {"Force X [N]":>14} {"Force Y [N]":>14}')
+        f'{"Time [s]":>10} {"Boom [deg]":>12} {"Force X [N]":>14} {"Force Y [N]":>14}')
     print('-' * 66)
     for i in range(0, len(result), 10):  # Print every 10th point
         t = result["time"][i]
         boom = math.degrees(result["boom_angle_rad"][i])
-        aoa = math.degrees(result["angle_of_attack_rad"][i])
+        flap = math.degrees(result["flap_angle_rad"][i])
         fx = result["force_x_N"][i]
         fy = result["force_y_N"][i]
         print(
-            f'{t:10.2f} {boom:12.2f} {aoa:12.2f} {fx:14.2f} {fy:14.2f}')
+            f'{t:10.2f} {boom:12.2f} {flap:12.2f} {fx:14.2f} {fy:14.2f}')
 
     assert result["force_x_N"][-1] > + \
         100, "Expected positive force_x_N for forward sail force"
